@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ちび丸ちゃん言語入力簡略化装置</title>
+    <!-- Tailwind CSS for modern and cute UI -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons for beautiful iconography -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Kiwi+Maru:wght@400;500;700&display=swap');
+        body {
+            font-family: 'Kiwi Maru', 'Noto Sans JP', sans-serif;
+            background-color: #fefcf0;
+        }
+        .chibi-shadow {
+            box-shadow: 0 8px 0px 0px #f3c27a;
+        }
+        .chibi-border {
+            border: 3px solid #e19d52;
+        }
+    </style>
+</head>
+<body class="min-h-screen text-amber-900 pb-12">
+
+    <!-- Header Banner -->
+    <header class="bg-amber-100 border-b-4 border-amber-300 py-6 px-4 text-center">
+        <div class="max-w-2xl mx-auto flex items-center justify-center gap-3">
+            <span class="text-3xl">🐹</span>
+            <h1 class="text-2xl md:text-3xl font-bold text-amber-800 tracking-wider">ちび丸ちゃん言語 簡略化装置</h1>
+            <span class="text-3xl">🌻</span>
+        </div>
+        <p class="text-xs md:text-sm text-amber-700 mt-2">
+            登録したルールだけをきれいに変換するきゅ！それ以外の文字はそのまま出力されるよ。
+        </p>
+    </header>
+
+    <main class="max-w-3xl mx-auto px-4 mt-8">
+        
+        <!-- Main Translator Card -->
+        <div class="bg-white rounded-3xl chibi-border chibi-shadow p-6 mb-8">
+            <div class="flex items-center gap-2 mb-4">
+                <i data-lucide="languages" class="text-amber-500 w-6 h-6"></i>
+                <h2 class="text-xl font-bold text-amber-800">ほんやくコンバーター</h2>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Input Area -->
+                <div>
+                    <label class="block text-sm font-bold text-amber-700 mb-2 flex items-center gap-1">
+                        <i data-lucide="keyboard" class="w-4 h-4"></i>
+                        にほんご（入力）
+                    </label>
+                    <textarea 
+                        id="inputText" 
+                        class="w-full h-40 p-4 border-2 border-amber-200 rounded-2xl focus:outline-none focus:border-amber-400 bg-amber-50/30 resize-none text-lg" 
+                        placeholder="ここに にほんご をいれてね！&#10;（例：あしたははれるかなー）"
+                    ></textarea>
+                </div>
+
+                <!-- Output Area -->
+                <div class="flex flex-col">
+                    <label class="block text-sm font-bold text-amber-700 mb-2 flex items-center gap-1">
+                        <span class="text-base">🐹</span>
+                        ちび丸ちゃん語（出力）
+                    </label>
+                    <div class="relative flex-grow">
+                        <textarea 
+                            id="outputText" 
+                            readonly
+                            class="w-full h-40 p-4 border-2 border-amber-300 rounded-2xl bg-amber-50/20 text-xl font-bold text-amber-800 resize-none focus:outline-none" 
+                            placeholder="ここに変換された文字がでるよ"
+                        ></textarea>
+                        
+                        <!-- Utility Actions Inside Output -->
+                        <div class="absolute bottom-3 right-3 flex gap-2">
+                            <button 
+                                id="btnCopy" 
+                                class="bg-amber-500 hover:bg-amber-600 active:translate-y-0.5 text-white p-2 rounded-xl text-xs font-bold transition flex items-center gap-1 shadow-sm"
+                                title="クリップボードにコピー"
+                            >
+                                <i data-lucide="copy" class="w-4 h-4"></i>
+                                <span>コピー</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pre-defined quick phrases -->
+            <div class="mt-6 pt-6 border-t-2 border-amber-100">
+                <p class="text-xs font-bold text-amber-600 mb-2">▼ ワンタップで入力できる「おためしワード」</p>
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="setSample('あいうえおかきくけこ')" class="bg-amber-100 hover:bg-amber-200 text-amber-800 text-xs px-3 py-1.5 rounded-full transition font-medium">あいうえおかきくけこ</button>
+                    <button onclick="setSample('あしたははれるかなー')" class="bg-amber-100 hover:bg-amber-200 text-amber-800 text-xs px-3 py-1.5 rounded-full transition font-medium">あしたははれるかなー</button>
+                    <button onclick="setSample('あ、か、さ、た、なー！')" class="bg-amber-100 hover:bg-amber-200 text-amber-800 text-xs px-3 py-1.5 rounded-full transition font-medium">あ、か、さ、た、なー！</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Custom Rule Management -->
+        <div class="bg-amber-50 rounded-3xl border-2 border-amber-300 p-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="settings" class="text-amber-600 w-5 h-5"></i>
+                    <h3 class="text-lg font-bold text-amber-800">へんかんルール設定きゅ！</h3>
+                </div>
+                <div class="flex gap-2">
+                    <button 
+                        id="btnResetRules" 
+                        class="text-xs text-amber-700 hover:text-red-600 border border-amber-300 hover:border-red-300 px-2 py-1 rounded bg-white transition flex items-center gap-1"
+                    >
+                        <i data-lucide="rotate-ccw" class="w-3 h-3"></i>
+                        初期ルールに戻す
+                    </button>
+                </div>
+            </div>
+
+            <p class="text-xs text-amber-700 mb-4 bg-white/60 p-3 rounded-xl border border-amber-200">
+                💡 <strong>変換のしくみ：</strong>
+                入力された文字を1文字ずつチェックして、登録された「もとの文字」にぴったり合う部分だけを変換します。それ以外の文字（「ー」やルールにないひらがななど）は、そのまま出力されます！
+            </p>
+
+            <!-- Rules Table / List -->
+            <div class="bg-white rounded-2xl border border-amber-200 overflow-hidden mb-6">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-amber-100/50 text-xs font-bold text-amber-800 border-b border-amber-200">
+                            <th class="p-3 w-12 text-center">順序</th>
+                            <th class="p-3">もとの文字（変換前）</th>
+                            <th class="p-3">ちび丸ちゃん語（変換後）</th>
+                            <th class="p-3 w-16 text-center">操作</th>
+                        </tr>
+                    </thead>
+                    <tbody id="rulesTableBody" class="divide-y divide-amber-100 text-sm">
+                        <!-- Dynamic content loaded via JS -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Add New Rule Form -->
+            <div class="bg-amber-100/50 p-4 rounded-2xl border border-amber-200">
+                <h4 class="text-xs font-bold text-amber-800 mb-3 flex items-center gap-1">
+                    <i data-lucide="plus-circle" class="w-4 h-4 text-amber-600"></i>
+                    あたらしくルールを追加する
+                </h4>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
+                    <div>
+                        <label class="block text-xs font-bold text-amber-600 mb-1">もとの文字 (例: 「さ」 や 「した」)</label>
+                        <input 
+                            type="text" 
+                            id="newBefore" 
+                            class="w-full px-3 py-2 border border-amber-200 rounded-xl text-sm focus:outline-none focus:border-amber-400 bg-white" 
+                            placeholder="さ"
+                        >
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-amber-600 mb-1">ちび丸ちゃん語 (例: 「きゅきゅ」)</label>
+                        <input 
+                            type="text" 
+                            id="newAfter" 
+                            class="w-full px-3 py-2 border border-amber-200 rounded-xl text-sm focus:outline-none focus:border-amber-400 bg-white" 
+                            placeholder="きゅきゅ"
+                        >
+                    </div>
+                </div>
+                <div class="flex justify-end">
+                    <button 
+                        id="btnAddRule" 
+                        class="bg-amber-600 hover:bg-amber-700 active:translate-y-0.5 text-white px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1 shadow-sm"
+                    >
+                        <i data-lucide="plus" class="w-4 h-4"></i>
+                        <span>ルールを追加きゅ！</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Copy Success Toast Modal (No alert allowed) -->
+        <div id="toast" class="fixed bottom-6 left-1/2 transform -translate-x-1/2 bg-amber-800 text-white px-6 py-3 rounded-full shadow-lg text-sm font-medium flex items-center gap-2 opacity-0 pointer-events-none transition-opacity duration-300">
+            <!-- Icon container to prevent Lucide replacement from breaking JS -->
+            <span id="toastIconContainer">
+                <i data-lucide="check-circle" class="w-5 h-5 text-green-400"></i>
+            </span>
+            <span id="toastText">コピーしましたきゅ！</span>
+        </div>
+    </main>
+
+    <!-- JS Logic -->
+    <script>
+        // Default conversion rules: only "あ", "か", and a demo word "あした"
+        const DEFAULT_RULES = [
+            { before: "あした", after: "うきゅきゅ" },
+            { before: "あ", after: "うきゅ" },
+            { before: "か", after: "きゅ" }
+        ];
+
+        let rules = [];
+
+        // Load rules from localStorage if exists, else load defaults
+        function initRules() {
+            const saved = localStorage.getItem('chibimaru_rules');
+            if (saved) {
+                try {
+                    rules = JSON.parse(saved);
+                } catch (e) {
+                    rules = [...DEFAULT_RULES];
+                }
+            } else {
+                rules = [...DEFAULT_RULES];
+            }
+            saveRules();
+            renderRules();
+            translate();
+        }
+
+        // Save to localStorage
+        function saveRules() {
+            localStorage.setItem('chibimaru_rules', JSON.stringify(rules));
+        }
+
+        // Render the rules table
+        function renderRules() {
+            const tbody = document.getElementById('rulesTableBody');
+            tbody.innerHTML = '';
+
+            rules.forEach((rule, index) => {
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-amber-50/50 transition';
+                
+                tr.innerHTML = `
+                    <td class="p-3 text-center text-xs font-bold text-amber-500">${index + 1}</td>
+                    <td class="p-3 font-semibold text-amber-900">${escapeHtml(rule.before)}</td>
+                    <td class="p-3 font-bold text-amber-700">${escapeHtml(rule.after)}</td>
+                    <td class="p-3 text-center">
+                        <button onclick="deleteRule(${index})" class="text-red-500 hover:text-red-700 p-1 rounded hover:bg-red-50 transition" title="削除">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+            lucide.createIcons();
+        }
+
+        // Translation logic - 1-pass scanner that avoids double-conversion
+        function translate() {
+            const input = document.getElementById('inputText').value;
+            if (!input) {
+                document.getElementById('outputText').value = '';
+                return;
+            }
+
+            // Always sort rules by length descending to ensure longest matches (e.g. "あした") take precedence over shorter ones (e.g. "あ")
+            const sortedRules = [...rules].sort((a, b) => b.before.length - a.before.length);
+            
+            let result = "";
+            let i = 0;
+            
+            while (i < input.length) {
+                let matched = false;
+                
+                // Try to find a rule matching the substring starting at index 'i'
+                for (const rule of sortedRules) {
+                    if (rule.before && input.startsWith(rule.before, i)) {
+                        result += rule.after;
+                        i += rule.before.length;
+                        matched = true;
+                        break; // Move to the next portion of the string
+                    }
+                }
+                
+                // If no rule matched, copy the character as-is and advance 1 step
+                if (!matched) {
+                    result += input[i];
+                    i++;
+                }
+            }
+
+            document.getElementById('outputText').value = result;
+        }
+
+        // Set sample text helper
+        window.setSample = function(text) {
+            document.getElementById('inputText').value = text;
+            translate();
+        }
+
+        // Add a new rule
+        document.getElementById('btnAddRule').addEventListener('click', () => {
+            const beforeInput = document.getElementById('newBefore');
+            const afterInput = document.getElementById('newAfter');
+            const beforeVal = beforeInput.value.trim();
+            const afterVal = afterInput.value.trim();
+
+            if (!beforeVal || !afterVal) {
+                showToast("入力が空っぽきゅ！両方いれてね！", "text-red-400");
+                return;
+            }
+
+            // Check if before target already exists to prevent duplicate
+            const exists = rules.some(r => r.before === beforeVal);
+            if (exists) {
+                showToast("そのルールはもう登録されてるきゅ！", "text-amber-500");
+                return;
+            }
+
+            // Add new rule
+            rules.push({ before: beforeVal, after: afterVal });
+            
+            // Keep rules sorted for display and matching logic
+            rules.sort((a, b) => b.before.length - a.before.length);
+
+            saveRules();
+            renderRules();
+            translate();
+
+            // Clear inputs
+            beforeInput.value = '';
+            afterInput.value = '';
+            showToast("ルールを追加したきゅ！");
+        });
+
+        // Delete rule helper
+        window.deleteRule = function(index) {
+            rules.splice(index, 1);
+            saveRules();
+            renderRules();
+            translate();
+            showToast("ルールを削除したきゅ！");
+        }
+
+        // Reset to default rules
+        document.getElementById('btnResetRules').addEventListener('click', () => {
+            rules = [...DEFAULT_RULES];
+            saveRules();
+            renderRules();
+            translate();
+            showToast("初期ルールに戻したきゅ！");
+        });
+
+        // Copy mechanism
+        document.getElementById('btnCopy').addEventListener('click', () => {
+            const outputText = document.getElementById('outputText');
+            if (!outputText.value) {
+                showToast("コピーする文字がないきゅ！", "text-red-400");
+                return;
+            }
+            
+            outputText.select();
+            try {
+                const successful = document.execCommand('copy');
+                if (successful) {
+                    showToast("コピーしたきゅ！さっそく使おう！");
+                } else {
+                    showToast("コピーできなかったきゅ...", "text-red-400");
+                }
+            } catch (err) {
+                showToast("コピーできなかったきゅ...", "text-red-400");
+            }
+        });
+
+        // Custom Toast Message Box
+        function showToast(message, colorClass = "text-green-400") {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastText').innerText = message;
+            
+            // Safe replacement of icon within designated span container to prevent TypeError after Lucide SVG render
+            const iconContainer = document.getElementById('toastIconContainer');
+            const isRed = colorClass.includes("red");
+            const iconName = isRed ? "alert-circle" : "check-circle";
+            const iconColor = isRed ? "text-red-400" : "text-green-400";
+            
+            iconContainer.innerHTML = `<i data-lucide="${iconName}" class="w-5 h-5 ${iconColor}"></i>`;
+            lucide.createIcons();
+
+            toast.classList.remove('opacity-0', 'pointer-events-none');
+            toast.classList.add('opacity-100');
+            
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'pointer-events-none');
+                toast.classList.remove('opacity-100');
+            }, 2500);
+        }
+
+        // Helper to escape HTML characters
+        function escapeHtml(string) {
+            return String(string).replace(/[&<>"'\/]/g, function (s) {
+                return {
+                    '&': '&amp;',
+                    '<': '&lt;',
+                    '>': '&gt;',
+                    '"': '&quot;',
+                    "'": '&#39;',
+                    '/': '&#x2F;'
+                }[s];
+            });
+        }
+
+        // Auto translate when typing
+        document.getElementById('inputText').addEventListener('input', translate);
+
+        // Initialize lucide & app rules on load
+        window.onload = () => {
+            initRules();
+            lucide.createIcons();
+        };
+    </script>
+</body>
+</html>
